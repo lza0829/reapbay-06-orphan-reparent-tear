@@ -1,0 +1,227 @@
+:root {
+  --bg: #0b0c10;
+  --panel: #12141c;
+  --ink: #f2ebe3;
+  --mute: #8b8798;
+  --line: #262836;
+  --coral: #ff6b4a;
+  --bone: #e8dcc8;
+  --violet: #8b7cff;
+  --ok: #5dcea0;
+  --bad: #ff6b4a;
+  --display: "Space Grotesk", "Noto Sans SC", sans-serif;
+  --body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--body);
+  background:
+    radial-gradient(640px 360px at 85% 12%, rgba(255, 107, 74, 0.14), transparent 55%),
+    radial-gradient(520px 300px at 10% 90%, rgba(139, 124, 255, 0.10), transparent 50%),
+    repeating-radial-gradient(circle at 0 0, transparent 0 13px, rgba(242, 235, 227, 0.02) 13px 14px),
+    var(--bg);
+}
+
+.壳 {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.主 {
+  padding: 1.4rem 1.5rem 6.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.底坞 {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(18, 20, 28, 0.92), rgba(11, 12, 16, 0.98));
+  backdrop-filter: blur(10px);
+  padding: 0.75rem 1rem 0.9rem;
+  display: grid;
+  gap: 0.55rem;
+}
+.坞牌 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+.坞英 {
+  font-family: var(--display);
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--coral);
+}
+.坞名 {
+  font-family: var(--display);
+  font-size: 1.55rem;
+  margin: 0.1rem 0 0;
+  letter-spacing: 0.04em;
+}
+.坞名 span { color: var(--bone); }
+.坞骨 {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.86rem;
+  max-width: 34rem;
+  line-height: 1.45;
+}
+.坞导 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+.坞导 a {
+  text-decoration: none;
+  color: var(--mute);
+  border: 1px solid var(--line);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+.坞导 a.亮 {
+  color: var(--bg);
+  background: var(--coral);
+  border-color: var(--coral);
+  font-weight: 600;
+}
+.坞脚 {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--violet);
+  margin-left: auto;
+  align-self: center;
+}
+
+.题 {
+  font-family: var(--display);
+  font-size: 1.45rem;
+  margin: 0 0 0.6rem;
+}
+.述 { color: var(--mute); margin: 0 0 1rem; line-height: 1.5; }
+.行 { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 0.9rem; }
+.主钮, .次, button.主钮, button.次 {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 0.35rem;
+  padding: 0.45rem 0.85rem;
+}
+.主钮 {
+  background: var(--coral);
+  color: #1a0906;
+  border: 1px solid var(--coral);
+  font-weight: 600;
+}
+.次 {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.码 {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  padding: 0.85rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  color: var(--bone);
+}
+.格 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.格项 {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  padding: 0.7rem 0.8rem;
+}
+.格项 b { display: block; font-family: var(--display); font-size: 1.2rem; color: var(--coral); }
+.格项 span { color: var(--mute); font-size: 0.78rem; }
+.树 {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+.树 .僵 { color: var(--coral); }
+.树 .收 { color: var(--mute); text-decoration: line-through; }
+.树 .跑 { color: var(--ok); }
+
+.表壳 {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--panel);
+  margin-bottom: 1rem;
+}
+.表 {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+.表 th,
+.表 td {
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.表 th {
+  font-family: var(--display);
+  font-weight: 600;
+  color: var(--bone);
+  background: rgba(255, 107, 74, 0.06);
+  white-space: nowrap;
+}
+.表 td {
+  font-family: var(--mono);
+  color: var(--ink);
+}
+.表 tr:last-child td { border-bottom: none; }
+.表 .空行 {
+  color: var(--mute);
+  text-align: center;
+  font-family: var(--body);
+  padding: 1rem;
+}
+.表 .僵 { color: var(--coral); }
+.表 .收 { color: var(--mute); text-decoration: line-through; }
+.表 .跑 { color: var(--ok); }
+.表 .通 { color: var(--ok); font-weight: 600; }
+.表 .拒 { color: var(--bad); font-weight: 600; }
+.节题 {
+  font-family: var(--display);
+  font-size: 1.05rem;
+  margin: 0.4rem 0 0.55rem;
+  color: var(--bone);
+}
+input {
+  font: inherit;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  min-width: 7rem;
+}
