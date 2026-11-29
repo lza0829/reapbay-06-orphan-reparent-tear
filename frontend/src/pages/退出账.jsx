@@ -30,6 +30,11 @@ export default function 退出账() {
           { key: "进程号", title: "进程号" },
           { key: "退出码", title: "退出码" },
           { key: "退出时", title: "退出时" },
+          {
+            key: "orphan_closure_hash",
+            title: "orphan_closure_hash",
+            render: (r) => (r.orphan_closure_hash ? r.orphan_closure_hash.slice(0, 12) : "—"),
+          },
           { key: "说明", title: "说明", render: (r) => r.说明 || "—" },
         ]}
         rows={rows}

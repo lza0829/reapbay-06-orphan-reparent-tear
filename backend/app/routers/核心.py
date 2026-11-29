@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.db import 连接, 预置目录
-from app.modules import 进程信号收尸
+from app.modules import 孤儿过继撕裂, 进程信号收尸
 from app.seed import 现在
 
 api = APIRouter()
@@ -211,5 +211,84 @@ def 演示收割():
         return 进程信号收尸.收割僵尸(c, zpid)
     except 进程信号收尸.收尸异常 as e:
         raise HTTPException(409, str(e)) from e
+    finally:
+        c.close()
+
+
+# ---------- 空桩 06：孤儿过继撕裂 ----------
+
+
+class 父退出入(BaseModel):
+    进程号: str
+    退出码: int = 0
+    新父: str = "1"
+
+
+@api.post("/orphan/exit")
+def 孤儿父退出(body: 父退出入):
+    c = 连接()
+    try:
+        return 孤儿过继撕裂.父退出(c, body.进程号, body.退出码, body.新父)
+    except 孤儿过继撕裂.过继异常 as e:
+        raise HTTPException(409, str(e)) from e
+    finally:
+        c.close()
+
+
+class 改挂入(BaseModel):
+    child_pid: str
+    新父: str = "1"
+
+
+@api.post("/orphan/relink")
+def 孤儿改挂(body: 改挂入):
+    c = 连接()
+    try:
+        return 孤儿过继撕裂.抢占改挂(c, body.child_pid, body.新父)
+    except 孤儿过继撕裂.过继异常 as e:
+        raise HTTPException(409, str(e)) from e
+    finally:
+        c.close()
+
+
+class 撕裂入(BaseModel):
+    父进程号: str
+    手法: str = "抹哈希"
+
+
+@api.post("/orphan/tear")
+def 造撕裂(body: 撕裂入):
+    c = 连接()
+    try:
+        return 孤儿过继撕裂.演示撕裂(c, body.父进程号, body.手法)
+    except 孤儿过继撕裂.过继异常 as e:
+        raise HTTPException(409, str(e)) from e
+    finally:
+        c.close()
+
+
+@api.get("/orphan/tear/{parent}")
+def 撕裂核证(parent: str):
+    c = 连接()
+    try:
+        return 孤儿过继撕裂.撕裂校验(c, parent)
+    finally:
+        c.close()
+
+
+@api.get("/orphan/events")
+def 重挂事件流(账号: str | None = None, parent: str | None = None):
+    c = 连接()
+    try:
+        sql = "SELECT * FROM 孤儿重挂事件"
+        args: list[str] = []
+        if 账号:
+            sql += " WHERE 账号=?"
+            args.append(账号)
+        elif parent:
+            sql += " WHERE 账号 IN (SELECT 账号 FROM 退出账 WHERE 进程号=?)"
+            args.append(parent)
+        sql += " ORDER BY 账号, seq"
+        return [行(r) for r in c.execute(sql, args).fetchall()]
     finally:
         c.close()

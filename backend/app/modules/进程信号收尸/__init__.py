@@ -113,41 +113,10 @@ def 投递信号(c: sqlite3.Connection, 目标进程号: str, 信号名: str) ->
 
 
 def 标记退出(c: sqlite3.Connection, 进程号: str, 退出码: int = 0) -> dict:
-    ts = 现在()
-    if 进程号 == "1":
-        raise 收尸异常("哨兵不可退出")
-    p = c.execute("SELECT * FROM 进程树 WHERE 进程号=?", (进程号,)).fetchone()
-    if p is None:
-        raise 收尸异常(f"进程 {进程号} 不在树")
-    if p["态"] == "已收":
-        raise 收尸异常("已收进程不可再退出")
-    if p["态"] == "僵尸":
-        raise 收尸异常("已是僵尸")
-    账号 = "EX-" + uuid.uuid4().hex[:10]
-    with 事务(c):
-        c.execute(
-            "UPDATE 进程树 SET 态='僵尸', 更新时=? WHERE 进程号=?",
-            (ts, 进程号),
-        )
-        c.execute(
-            "INSERT INTO 退出账(账号,进程号,退出码,退出时,说明) VALUES(?,?,?,?,?)",
-            (账号, 进程号, int(退出码), ts, ""),
-        )
-        c.execute(
-            "INSERT INTO 收割队列(僵尸进程号,入队时,状态) VALUES(?,?, '待收')",
-            (进程号, ts),
-        )
-        # 子进程过继到哨兵
-        kids = c.execute(
-            "SELECT 进程号 FROM 进程树 WHERE 父进程号=? AND 态 NOT IN ('已收')",
-            (进程号,),
-        ).fetchall()
-        for k in kids:
-            c.execute(
-                "UPDATE 进程树 SET 父进程号='1', 更新时=? WHERE 进程号=?",
-                (ts, k["进程号"]),
-            )
-    return {"ok": True, "账号": 账号, "进程号": 进程号, "态": "僵尸", "过继数": len(kids)}
+    """委托空桩 06 父退出闸：退出账/闭包哈希/改挂/orph- 事件/父态灯同票。"""
+    from app.modules import 孤儿过继撕裂
+
+    return 孤儿过继撕裂.父退出(c, 进程号, 退出码)
 
 
 def 收割僵尸(c: sqlite3.Connection, 僵尸进程号: str, 收割方: str | None = None) -> dict:
@@ -182,21 +151,14 @@ def 收割僵尸(c: sqlite3.Connection, 僵尸进程号: str, 收割方: str | N
 
 
 def 过继孤儿(c: sqlite3.Connection, 进程号: str, 新父: str = "1") -> dict:
-    ts = 现在()
-    p = c.execute("SELECT * FROM 进程树 WHERE 进程号=?", (进程号,)).fetchone()
-    if p is None:
-        raise 收尸异常("进程不在树")
-    if p["态"] in ("僵尸", "已收"):
-        raise 收尸异常("僵尸/已收不可过继操作口（退出路径已自动过继其子）")
-    父 = c.execute("SELECT 态 FROM 进程树 WHERE 进程号=?", (新父,)).fetchone()
-    if 父 is None or 父["态"] in ("僵尸", "已收"):
-        raise 收尸异常("新父不可用")
-    with 事务(c):
-        c.execute(
-            "UPDATE 进程树 SET 父进程号=?, 更新时=? WHERE 进程号=?",
-            (新父, ts, 进程号),
-        )
-    return {"ok": True, "进程号": 进程号, "父进程号": 新父}
+    """外部改挂统一走空桩 06 的窗口闸，杜绝绕过过继窗口锁的旁路。"""
+    from app.modules import 孤儿过继撕裂
+
+    try:
+        r = 孤儿过继撕裂.抢占改挂(c, 进程号, 新父)
+    except 孤儿过继撕裂.过继异常 as e:
+        raise 收尸异常(str(e)) from e
+    return {"ok": True, "进程号": r["child_pid"], "父进程号": r["new_ppid"]}
 
 
 def 校验收尸(c: sqlite3.Connection, 进程号: str | None = None) -> dict:
@@ -248,12 +210,14 @@ def 总览(c: sqlite3.Connection) -> dict:
 
 def 演示复位(c: sqlite3.Connection) -> dict:
     from app.seed import STUBS, 建表
+    from app.modules import 孤儿过继撕裂
 
     c.executescript(建表)
     初始化(c)
+    孤儿过继撕裂.初始化(c)
     if c.in_transaction:
         c.commit()
-    for t in ("收尸账", "收割队列", "退出账", "信号廊"):
+    for t in ("收尸账", "收割队列", "退出账", "信号廊", "孤儿重挂事件", "孤儿快照", "过继窗口锁"):
         c.execute(f"DELETE FROM {t}")
     c.execute("DELETE FROM 进程树 WHERE 进程号 != '1'")
     c.execute(

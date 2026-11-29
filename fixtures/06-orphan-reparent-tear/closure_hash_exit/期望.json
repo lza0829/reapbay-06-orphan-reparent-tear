@@ -1,0 +1,27 @@
+{
+  "父进程号": "pP",
+  "父退灯": true,
+  "valid": true,
+  "原子数": 3,
+  "事件数": 3,
+  "已改挂数": 3,
+  "覆盖比": 1.0,
+  "覆盖比口径": "已改挂子 / 退出瞬间原子数",
+  "闭包哈希": "5a55e57c9bb49173e0be70d529d07e28fbb31ae973487f8a2d6e18eac2e6ac38",
+  "闭包哈希短码": "5a55e57c9bb4",
+  "退出账列": "orphan_closure_hash",
+  "子父字段": {"pX": "1", "pY": "1", "pZ": "1"},
+  "哈希臂": "齐",
+  "事件臂": "齐",
+  "撕裂点": [],
+  "事件流": [
+    {"事件号前缀": "orph-", "child_pid": "pX", "old_ppid": "pP", "new_ppid": "1", "seq": 1},
+    {"事件号前缀": "orph-", "child_pid": "pY", "old_ppid": "pP", "new_ppid": "1", "seq": 2},
+    {"事件号前缀": "orph-", "child_pid": "pZ", "old_ppid": "pP", "new_ppid": "1", "seq": 3}
+  ],
+  "事件排序": "按子号排序（seq 从 1 连续）",
+  "反例": [
+    "抹掉 orphan_closure_hash → 哈希臂缺，父退灯不亮",
+    "哈希对不上 → 整票撤回口径，valid=false / ORPHAN_SPLIT"
+  ]
+}
